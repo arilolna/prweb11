@@ -47,14 +47,6 @@ npm run test:e2e                # E2E
 
 ### Про E2E-тести
 E2E піднімає реальний HTTP-конвеєр (`AuthModule` + `MedicinesModule`, ті самі pipes/filters/interceptors через `configureApp()`), але `Repository<MedicineEntity>` підмінено in-memory реалізацією. Тому тести не потребують запущеної БД і детерміновані; взаємодія з PostgreSQL перевіряється вручну через `requests.http`.
-
-### Скриншоти (додайте перед здачею)
-> - термінал `npm test` та `npm run test:cov` (таблиця покриття) + HTML-звіт `coverage/lcov-report/index.html`;
-> - термінал `npm run test:e2e`;
-> - Swagger UI `/api/docs` (розділ «Фармацевтичний каталог», кнопка Authorize, виконаний захищений запит);
-> - `/api/docs-json`;
-> - (бонус) публічне посилання на Swagger після деплою.
-
 ## Бонус: деплой
 Образ збирається `docker build -t pharmacy-api .`. Для Render/Railway/Koyeb: створити PostgreSQL-інстанс, у змінних середовища сервісу задати `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`. Додаток читає `PORT` з оточення. Публічне посилання потрібно додати сюди після розгортання: `https://<your-service>/api/docs`.
 > Примітка: у `app.module.ts` увімкнено `synchronize: true` (навчальний режим); для реального production потрібні міграції.
