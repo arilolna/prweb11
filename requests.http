@@ -1,0 +1,124 @@
+@host = http://localhost:3000
+
+### ===== Авторизація: отримати токен (використовується нижче) =====
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+###
+@token = {{login.response.body.access_token}}
+
+### ===== Створення 6 тестових записів =====
+
+# @name m1
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "  Парацетамол 500  ", "price": 45.50, "dosageMg": 500, "isPrescriptionRequired": false, "expirationDate": "2028-05-31" }
+
+###
+# @name m2
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Ібупрофен 200", "price": 62, "dosageMg": 200, "isPrescriptionRequired": false, "expirationDate": "2027-11-30" }
+
+###
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Амоксицилін 250", "price": 130.90, "dosageMg": 250, "isPrescriptionRequired": true, "expirationDate": "2027-08-15" }
+
+###
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Аспірин Кардіо", "price": 89.99, "dosageMg": 100, "isPrescriptionRequired": false, "expirationDate": "2028-02-01" }
+
+###
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Азитроміцин 500", "price": 210, "dosageMg": 500, "isPrescriptionRequired": true, "expirationDate": "2027-12-20" }
+
+###
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Лоратадин 10", "price": 38.40, "dosageMg": 10, "isPrescriptionRequired": false, "expirationDate": "2028-09-10" }
+
+### ===== Пагінація =====
+
+### Сторінка 1 (рівно 3 записи + meta)
+GET {{host}}/medicines?page=1&limit=3
+
+### Сторінка 2
+GET {{host}}/medicines?page=2&limit=3
+
+### Пошук за назвою (ILIKE)
+GET {{host}}/medicines?search=мол
+
+### Сортування за ціною за зростанням
+GET {{host}}/medicines?sortBy=price&order=ASC
+
+### ===== Soft Delete =====
+
+### 1. Видалення (204)
+DELETE {{host}}/medicines/{{m1.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 2. Запису немає у загальній видачі (total зменшився на 1)
+GET {{host}}/medicines?limit=10
+
+### 3. Прямий запит видаленого запису -> 404
+GET {{host}}/medicines/{{m1.response.body.id}}
+
+### 4. Відновлення
+PATCH {{host}}/medicines/{{m1.response.body.id}}/restore
+Authorization: Bearer {{token}}
+
+### 5. Запис знову у каталозі
+GET {{host}}/medicines?limit=10
+
+### ===== Update =====
+PATCH {{host}}/medicines/{{m2.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "price": 64.90 }
+
+### ===== Перевірка валідації та фільтра помилок =====
+
+### Невалідний UUID -> 400
+GET {{host}}/medicines/not-a-uuid
+
+### Неіснуючий UUID -> 404
+GET {{host}}/medicines/00000000-0000-4000-8000-000000000000
+
+### Некоректне тіло -> 400
+POST {{host}}/medicines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", "price": -1, "dosageMg": 2.5, "isPrescriptionRequired": "yes", "expirationDate": "abc", "hackerField": 1 }
+
+### Некоректна пагінація -> 400
+GET {{host}}/medicines?page=0&limit=1000&sortBy=password
+
+
+### Без токена -> 401
+POST {{host}}/medicines
+Content-Type: application/json
+
+{ "title": "X" }
+
+### Swagger JSON
+GET {{host}}/api/docs-json

@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest_pharmacy_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nest_user
+      POSTGRES_PASSWORD: nest_password
+      POSTGRES_DB: pharmacy_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Бонус: повний стек одним командою `docker compose --profile app up -d --build`
+  api:
+    profiles: ["app"]
+    build: .
+    container_name: nest_pharmacy_api
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_USER: nest_user
+      DB_PASSWORD: nest_password
+      DB_NAME: pharmacy_db
+      JWT_SECRET: change-me-in-production
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: admin123
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
